@@ -48,6 +48,7 @@ sequenceDiagram
     participant JWT as JwtFilter (comunicacao_api)
     participant SVC as ComunicacaoService
     participant SMS as SmsService (Twilio SDK)
+    participant MAIL as NotificacaoClient (OpenFeign)
     participant DB as MySQL (comunicacao1)
 
     U->>BFF: POST /comunicacao/agendar (JSON + Bearer Token)
@@ -67,13 +68,30 @@ sequenceDiagram
             SMS-->>SVC: Disparo concluído
             SVC->>SVC: Define statusEnvio = ENVIADO
         else modoDeEnvio == EMAIL
-            SVC->>SVC: Define statusEnvio = PENDENTE
+            SVC->>MAIL: POST /email (NotificacaoEmailDTO)
+            MAIL-->>SVC: E-mail encaminhado ao serviço Notificação
+            SVC->>SVC: Define statusEnvio = ENVIADO
         end
-        SVC->>DB: INSERT INTO comunicacao (Entity)
+        SVC->>DB: INSERT INTO comunicacao (Entity via MapStruct)
         DB-->>SVC: Registro persistido (ID gerado)
         SVC-->>BFF: 200 OK (ComunicacaoOutDTO)
         BFF-->>U: Retorna JSON com ID e statusEnvio
     end
+```
+
+---
+
+## ✅ Checklist Técnico Concluído
+
+- [x] **1. Documentação dos Endpoints e Diagramas UML (`README.md`)** com contratos JSON, regras de validação e relacionamentos.
+- [x] **2. Documentação OpenAPI / Swagger UI** integrada e centralizada no BFF (`8083`).
+- [x] **3. Containerização Docker** (*multi-stage build* com `eclipse-temurin:17-jre-alpine` e execução com usuário não-root `appuser`).
+- [x] **4. Integração SMS via Twilio API** com suporte a modo simulação e *fallback* para contas *Free Trial*.
+- [x] **5. Integração Externa com API de E-mail (`notificacao`):** Conectado via OpenFeign quando `modoDeEnvio = EMAIL` com disparo imediato e atualização de status para `ENVIADO`.
+- [x] **6. Mapeamento com MapStruct:** Conversão declarativa em tempo de compilação via `@Mapper(componentModel = "spring")`.
+- [x] **7. Padronização de Erros (`GlobalExceptionHandler`):** Tratamento centralizado de validações (`400`), recursos não encontrados (`404`) e falhas de provedor (`502`).
+- [x] **8. Testes Unitários:** Cobertura completa das camadas `ComunicacaoController` e `ComunicacaoService` utilizando **JUnit 5** e **Mockito**.
+
 ```
 
 ---

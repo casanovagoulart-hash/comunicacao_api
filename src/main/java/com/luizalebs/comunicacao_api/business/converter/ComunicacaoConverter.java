@@ -3,33 +3,24 @@ package com.luizalebs.comunicacao_api.business.converter;
 import com.luizalebs.comunicacao_api.api.dto.ComunicacaoInDTO;
 import com.luizalebs.comunicacao_api.api.dto.ComunicacaoOutDTO;
 import com.luizalebs.comunicacao_api.infraestructure.entities.ComunicacaoEntity;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class ComunicacaoConverter {
+/**
+ * Mapper declarativo gerenciado pelo MapStruct para conversão em tempo de compilação
+ * entre DTOs de entrada/saída e a entidade JPA {@link ComunicacaoEntity}.
+ */
+@Mapper(componentModel = "spring")
+public interface ComunicacaoConverter {
 
-    public ComunicacaoEntity paraEntity(ComunicacaoInDTO dto) {
-        return ComunicacaoEntity.builder()
-                .dataHoraEnvio(dto.getDataHoraEnvio())
-                .emailDestinatario(dto.getEmailDestinatario())
-                .nomeDestinatario(dto.getNomeDestinatario())
-                .mensagem(dto.getMensagem())
-                .modoDeEnvio(dto.getModoDeEnvio())
-                .statusEnvio(dto.getStatusEnvio())
-                .telefoneDestinatario(dto.getTelefoneDestinatario())
-                .build();
-    }
+    /**
+     * Converte o DTO de entrada em entidade JPA ignorando o ID (gerado automaticamente pelo MySQL).
+     */
+    @Mapping(target = "id", ignore = true)
+    ComunicacaoEntity paraEntity(ComunicacaoInDTO dto);
 
-    public ComunicacaoOutDTO paraDTO(ComunicacaoEntity entity) {
-        return ComunicacaoOutDTO.builder()
-                .id(entity.getId())
-                .dataHoraEnvio(entity.getDataHoraEnvio())
-                .emailDestinatario(entity.getEmailDestinatario())
-                .nomeDestinatario(entity.getNomeDestinatario())
-                .mensagem(entity.getMensagem())
-                .modoDeEnvio(entity.getModoDeEnvio())
-                .telefoneDestinatario(entity.getTelefoneDestinatario())
-                .statusEnvio(entity.getStatusEnvio())
-                .build();
-    }
+    /**
+     * Converte a entidade persistida no DTO de resposta da API.
+     */
+    ComunicacaoOutDTO paraDTO(ComunicacaoEntity entity);
 }
